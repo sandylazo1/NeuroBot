@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroBot - Learn to Code!</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background-color: #e0f2fe;
+            color: #0f2942;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 { color: #2563eb; margin-bottom: 5px; }
+        p.subtitle { font-size: 14px; color: #475569; margin-top: 0; }
+        
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(5, 50px);
+            grid-template-rows: repeat(5, 50px);
+            gap: 5px;
+            margin: 20px 0;
+            background-color: #cbd5e1;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .cell {
+            width: 50px;
+            height: 50px;
+            background-color: #f8fafc;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            font-size: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #2563eb;
+            transition: transform 0.1s;
+        }
+        
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #2563eb;
+        }
+        
+        button.action-btn { background-color: #10b981; box-shadow: 0 4px 0 #059669; }
+        button.delete-btn { background-color: #ef4444; box-shadow: 0 4px 0 #b91c1c; }
+
+        #command-queue {
+            min-height: 40px;
+            width: 100%;
+            background: #f1f5f9;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 24px;
+            margin-bottom: 15px;
+            letter-spacing: 5px;
+        }
+
+        #message { font-size: 18px; font-weight: bold; color: #d97706; min-height: 25px;}
+        .footer { font-size: 12px; margin-top: 20px; color: #64748b; }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>🤖 NeuroBot 🧠</h1>
+        <p class="subtitle">Guía al robot hasta el cerebro usando código / Guide the robot to the brain!</p>
+        
+        <h2 id="level-title">Nivel / Level 1</h2>
+        <div id="message">¡Programa las instrucciones! / Code the instructions!</div>
+
+        <div id="grid"></div>
+
+        <div id="command-queue"></div>
+
+        <div class="controls">
+            <button onclick="addCommand('⬆️')">⬆️</button>
+            <button onclick="addCommand('⬇️')">⬇️</button>
+            <button onclick="addCommand('⬅️')">⬅️</button>
+            <button onclick="addCommand('➡️')">➡️</button>
+            <button class="delete-btn" onclick="clearCommands()">❌ Borrar/Clear</button>
+        </div>
+        
+        <button class="action-btn" onclick="runCommands()">▶️ Ejecutar Código / Run Code</button>
+    </div>
+
+    <div class="footer">
+        © 2026 Sandy Lazo / Epilexbox SpA. Todos los derechos reservados. Educativo y gratuito. <br>
+        (All rights reserved. Free for educational purposes).
+    </div>
+
+    <script>
+        const levels = [
+            { robot: [0, 0], brain: [0, 3], instructions: "Nivel 1: Avanza a la derecha (Level 1: Move right)" },
+            { robot: [0, 0], brain: [2, 2], instructions: "Nivel 2: Abajo y a la derecha (Level 2: Down and right)" },
+            { robot: [4, 0], brain: [0, 4], instructions: "Nivel 3: Algoritmo complejo (Level 3: Complex algorithm!)" }
+        ];
+
+        let currentLevel = 0;
+        let robotPos = [0, 0];
+        let commands = [];
+        const gridSize = 5;
+
+        function drawGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    if (x === robotPos[1] && y === robotPos[0]) cell.innerHTML = '🤖';
+                    else if (x === levels[currentLevel].brain[1] && y === levels[currentLevel].brain[0]) cell.innerHTML = '🧠';
+                    grid.appendChild(cell);
+                }
+            }
+            document.getElementById('level-title').innerText = `Nivel / Level ${currentLevel + 1}`;
+            document.getElementById('message').innerText = levels[currentLevel].instructions;
+        }
+
+        function addCommand(cmd) {
+            if (commands.length < 10) {
+                commands.push(cmd);
+                updateQueueDisplay();
+            }
+        }
+
+        function clearCommands() {
+            commands = [];
+            robotPos = [...levels[currentLevel].robot];
+            updateQueueDisplay();
+            drawGrid();
+            document.getElementById('message').innerText = "Borrador limpio / Cleared!";
+        }
+
+        function updateQueueDisplay() {
+            document.getElementById('command-queue').innerText = commands.join(' ');
+        }
+
+        function runCommands() {
+            if (commands.length === 0) return;
+            document.getElementById('message').innerText = "Ejecutando... / Running...";
+            
+            let i = 0;
+            robotPos = [...levels[currentLevel].robot]; // Reset to start position
+
+            function step() {
+                if (i < commands.length) {
+                    let cmd = commands[i];
+                    if (cmd === '⬆️' && robotPos[0] > 0) robotPos[0]--;
+                    if (cmd === '⬇️' && robotPos[0] < gridSize - 1) robotPos[0]++;
+                    if (cmd === '⬅️' && robotPos[1] > 0) robotPos[1]--;
+                    if (cmd === '➡️' && robotPos[1] < gridSize - 1) robotPos[1]++;
+                    
+                    drawGrid();
+                    i++;
+                    setTimeout(step, 500); // 500ms per step animation
+                } else {
+                    checkWin();
+                }
+            }
+            step();
+        }
+
+        function checkWin() {
+            if (robotPos[0] === levels[currentLevel].brain[0] && robotPos[1] === levels[currentLevel].brain[1]) {
+                document.getElementById('message').innerText = "¡Excelente! / Great job! 🎉";
+                setTimeout(() => {
+                    if (currentLevel < levels.length - 1) {
+                        currentLevel++;
+                        clearCommands();
+                    } else {
+                        document.getElementById('message').innerText = "¡Ganaste todo el juego! / You beat the game! 🏆";
+                    }
+                }, 1500);
+            } else {
+                document.getElementById('message').innerText = "Casi... intenta de nuevo. / Try again!";
+                setTimeout(clearCommands, 1500);
+            }
+        }
+
+        // Initialize first level
+        clearCommands();
+    </script>
+</body>
+</html>
